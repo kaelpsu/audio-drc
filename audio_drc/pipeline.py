@@ -39,6 +39,17 @@ class AudioPipeline:
         loudness = self.loudness.analyze(input_file)
         print(f"Loudness analysis completed in {perf_counter() - t0:.2f} seconds.")
 
+        if loudness.input_lra <= 18:
+            answer = input(
+                f"Warning: The input audio has a low LRA ({loudness.input_lra:.2f} LU).\n"
+                "Applying compression may unnecessarily reduce its dynamic range.\n"
+                "Do you want to continue? [y/N]: "
+            ).strip().lower()
+
+        if answer != "y":
+            print("Operation cancelled.")
+            exit(0)
+
         t0 = perf_counter()
         rms_values = self.rms.analyze(input_file, window=rms_window)
         print(f"RMS analysis completed in {perf_counter() - t0:.2f} seconds.")
